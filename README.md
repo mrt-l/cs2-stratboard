@@ -1,10 +1,26 @@
 # CS2 Stratboard
 
-Plan a Counter-Strike 2 round on a shared diagram. Move players, sketch routes and mark utility, then send your team a PNG or an editable tactic file. Everything runs in the browser without an account.
+Plan a Counter-Strike 2 round on any of the 13 current 5v5 matchmaking maps. Move players, sketch routes and mark utility, then send your team a PNG or an editable tactic file. Everything runs in the browser without an account.
 
-![A Site Split on Foundry, with five named players, four routes and utility markers](docs/screenshots/board.png)
+![An illustrative A split on Mirage with named players, routes and utility](docs/screenshots/mirage.png)
 
-**Foundry** is an original training map. Its layout is schematic and not to scale. The three examples illustrate how to use the board. They aren't verified lineups.
+**Try this board** · Download [mirage.json](docs/examples/mirage.json), click **Import**, then save your own copy. All examples illustrate the editor. They aren't verified lineups.
+
+## Maps
+
+Select the map name in the header to open a blank board. To keep the current positions on a different map, use the pencil in **Overview** and change **Map**. Undo restores the previous layout.
+
+| Queue | Maps |
+| --- | --- |
+| Premier and Competitive | Ancient, Anubis, Cache, Dust II, Inferno, Mirage, Nuke |
+| Competitive only | Cobblestone, Italy, Office, Overpass, Train, Vertigo |
+| Training | Foundry, an original layout used by the three built-in examples |
+
+This is a 13 December 2026 snapshot of the [5v5 pools](https://skinsniper.com/cs2-map-pool). Valve brought Cache into Premier in [Season Five](https://store.steampowered.com/news/posts/?appids=730&enddate=1786575046) and added Cobblestone to Competitive in the [November update](https://www.counter-strike.net/news/CS2?l=english).
+
+**Nuke** has separate upper and lower boards. Each tactic uses a single board. Italy, Office, Overpass, Train, Vertigo and Nuke Lower use original, simplified schematics. They show connections between areas and are not to scale. Other matchmaking boards use community vector drawings. Labels and map geometry can lag behind game updates.
+
+![Map chooser with Premier, Competitive and training boards](docs/screenshots/maps.png)
 
 ## Try a round
 
@@ -16,7 +32,9 @@ Plan a Counter-Strike 2 round on a shared diagram. Move players, sketch routes a
 
 On a small screen, use the panel button in the header to open the sidebar. Zoom in with **+**, then choose the hand to pan. **Fit board** restores the whole map.
 
-![An edited B Site Hold with a new flash, a renamed player and two saved tactics in the library](docs/screenshots/tactics.png)
+![An edited B Site Hold and three saved tactics in the library](docs/screenshots/tactics.png)
+
+[View the first-visit Foundry board](docs/screenshots/board.png)
 
 ### Keyboard controls
 
@@ -35,6 +53,10 @@ On a small screen, use the panel button in the header to open the sidebar. Zoom 
 Use `⌘` in place of `Ctrl` on macOS. Reset asks for confirmation and can be undone. Deleting a saved tactic is permanent.
 
 ## Run locally
+
+For a prebuilt site, download the **static ZIP** from [Releases](https://github.com/mrt-l/cs2-stratboard/releases/latest). Extract it and serve the directory at the root of a static HTTP server. With pnpm installed, run `pnpm dlx serve . --listen tcp://127.0.0.1:3100` in the extracted folder, then open [127.0.0.1:3100](http://127.0.0.1:3100/). Opening `index.html` directly won't load the app.
+
+### Develop from source
 
 Use Node.js 24 and pnpm 11.25.0, the version pinned in `package.json`.
 
@@ -76,8 +98,11 @@ The Next.js App Router renders a static page with a React and TypeScript editor.
 | [components/board.tsx](components/board.tsx) and [components/scene.tsx](components/scene.tsx) | Pointer gestures, zoom and rendering in a fixed 1000 × 800 coordinate space |
 | [lib/storage.ts](lib/storage.ts) and [lib/download.ts](lib/download.ts) | Validation, browser storage and file export |
 | [lib/examples.ts](lib/examples.ts) | The three starter tactics |
+| [lib/maps.ts](lib/maps.ts) and [components/map-artwork.tsx](components/map-artwork.tsx) | Map registry, queue groups, previews and artwork |
 
-To add a map, register its ID in `maps`, add an SVG component to the scene's `plans` table and update the map dialog. Check redistribution rights before including artwork.
+To add a map, register its ID and queue in `lib/maps.ts`. For vector artwork, add a licensed SVG under `public/maps` and set placement and callouts in [vector-maps.tsx](components/vector-maps.tsx). For a schematic, define the lanes and rooms in [schematics.tsx](components/schematics.tsx). The chooser and import validator share this registry.
+
+For static hosting, set `STRATBOARD_STATIC=1` when running `pnpm build` and serve the resulting `out/` directory. The regular production build uses `pnpm start`.
 
 ## Deploy on Vercel
 
@@ -85,13 +110,14 @@ Import the repository into a new Vercel project. Select the Next.js preset, use 
 
 ## Limits and next steps
 
-The editor has one training map, no real-time collaboration and no automatic sync. It draws annotations without simulating grenade physics. Freehand paths need a pointer. On narrow screens, zoom in for fine placement.
+The map list is maintained manually. There is no real-time collaboration or automatic sync. The editor draws annotations without simulating grenade physics. Freehand paths need a pointer. On narrow screens, zoom in for fine placement.
 
-Next improvements worth exploring are a second original layout, editable route waypoints and a bulk library backup.
+Next improvements worth exploring are linked floor views, editable route waypoints and a bulk library backup.
 
 ## Assets and license
 
-- The code, [Foundry drawing](components/foundry.tsx), examples and project mark are original and released under the [MIT License](LICENSE).
+- The code, [Foundry drawing](components/foundry.tsx), original schematic diagrams, examples and project mark are released under the [MIT License](LICENSE).
+- Minimaps by [setpos.gg](https://setpos.gg). The eight dark [SVGs](public/maps) are unchanged from [cs2-minimaps](https://github.com/setposgg/cs2-minimaps#credit), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Text, markers and paths are separate overlays. See the [artwork credit](public/licenses/minimaps.txt).
 - [Lucide](https://lucide.dev/license) supplies the icons, including Feather-derived work. See the [ISC and MIT notices](public/licenses/lucide.txt).
 - [Inter](https://github.com/rsms/inter) is bundled locally via [Fontsource](https://fontsource.org/fonts/inter) under the [SIL Open Font License 1.1](public/licenses/inter.txt). Map labels use the browser's local sans-serif fonts.
 - The screenshots show the running app with its bundled examples and a locally edited copy. No Valve map images or game files are included.

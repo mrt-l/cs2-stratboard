@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "tactic": {
+    "id": "mirage-example",
+    "name": "Mirage · A Split",
+    "map": "mirage",
+    "side": "T",
+    "description": "Illustrative round plan with two routes into A and a late rotation through mid.",
+    "items": [
+      {
+        "id": "T1",
+        "kind": "player",
+        "team": "T",
+        "number": 1,
+        "name": "Entry",
+        "x": 911,
+        "y": 356
+      },
+      {
+        "id": "T2",
+        "kind": "player",
+        "team": "T",
+        "number": 2,
+        "name": "Support",
+        "x": 713,
+        "y": 266
+      },
+      {
+        "id": "T3",
+        "kind": "player",
+        "team": "T",
+        "number": 3,
+        "name": "Lurk",
+        "x": 844,
+        "y": 629
+      },
+      {
+        "id": "CT1",
+        "kind": "player",
+        "team": "CT",
+        "number": 1,
+        "name": "Anchor",
+        "x": 482,
+        "y": 617
+      },
+      {
+        "id": "CT2",
+        "kind": "player",
+        "team": "CT",
+        "number": 2,
+        "name": "Rotate",
+        "x": 261,
+        "y": 186
+      },
+      {
+        "kind": "route",
+        "id": "ramp",
+        "team": "T",
+        "points": [
+          {
+            "x": 901,
+            "y": 396
+          },
+          {
+            "x": 901,
+            "y": 455
+          },
+          {
+            "x": 799,
+            "y": 455
+          },
+          {
+            "x": 799,
+            "y": 524
+          },
+          {
+            "x": 686,
+            "y": 524
+          },
+          {
+            "x": 629,
+            "y": 574
+          }
+        ]
+      },
+      {
+        "kind": "route",
+        "id": "mid",
+        "team": "T",
+        "points": [
+          {
+            "x": 689,
+            "y": 287
+          },
+          {
+            "x": 625,
+            "y": 362
+          },
+          {
+            "x": 502,
+            "y": 362
+          },
+          {
+            "x": 502,
+            "y": 436
+          }
+        ]
+      },
+      {
+        "kind": "route",
+        "id": "palace",
+        "team": "T",
+        "points": [
+          {
+            "x": 815,
+            "y": 630
+          },
+          {
+            "x": 729,
+            "y": 630
+          },
+          {
+            "x": 693,
+            "y": 666
+          },
+          {
+            "x": 693,
+            "y": 727
+          },
+          {
+            "x": 633,
+            "y": 727
+          }
+        ]
+      },
+      {
+        "kind": "route",
+        "id": "rotate",
+        "team": "CT",
+        "points": [
+          {
+            "x": 290,
+            "y": 181
+          },
+          {
+            "x": 339,
+            "y": 181
+          },
+          {
+            "x": 382,
+            "y": 228
+          },
+          {
+            "x": 382,
+            "y": 304
+          }
+        ]
+      },
+      {
+        "id": "smoke1",
+        "kind": "smoke",
+        "x": 381,
+        "y": 335
+      },
+      {
+        "id": "smoke2",
+        "kind": "smoke",
+        "x": 416,
+        "y": 723
+      },
+      {
+        "id": "flash1",
+        "kind": "flash",
+        "x": 552,
+        "y": 552
+      },
+      {
+        "id": "molotov1",
+        "kind": "molotov",
+        "x": 592,
+        "y": 650
+      }
+    ]
+  }
+}
