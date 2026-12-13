@@ -1,0 +1,18 @@
+CS2 Stratboard
+https://github.com/mrt-l/cs2-stratboard
+
+Extract the entire ZIP into a fresh folder. With Node.js 24 installed, open a
+terminal in the extracted folder and run
+
+node start.mjs
+
+Open http://127.0.0.1:3100/ in your browser. Press Ctrl+C to stop the server.
+The launcher uses only Node.js built-ins. It needs no package installation.
+Opening index.html directly from the file system won't load the app.
+
+For static hosting, publish only the contents of site/ at the origin root.
+Apply the HTTP headers listed in site/_headers using your host's configuration
+if it does not read _headers automatically. Use HTTPS for public hosting.
+
+Saved tactics stay in this browser at this address. Export JSON to move them.
+Minimaps by setpos.gg (https://setpos.gg). See site/licenses/ for notices.

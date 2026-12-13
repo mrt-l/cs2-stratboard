@@ -54,7 +54,13 @@ Use `⌘` in place of `Ctrl` on macOS. Reset asks for confirmation and can be un
 
 ## Run locally
 
-For a prebuilt site, download the **static ZIP** from [Releases](https://github.com/mrt-l/cs2-stratboard/releases/latest). Extract it and serve the directory at the root of a static HTTP server. With pnpm installed, run `pnpm dlx serve . --listen tcp://127.0.0.1:3100` in the extracted folder, then open [127.0.0.1:3100](http://127.0.0.1:3100/). Opening `index.html` directly won't load the app.
+Download the **static ZIP** and `SHA256SUMS.txt` from [Releases](https://github.com/mrt-l/cs2-stratboard/releases/latest). Compare the ZIP's SHA-256 digest with the published value, then extract the entire archive into a fresh folder. With Node.js 24 installed, run this inside that folder.
+
+```sh
+node start.mjs
+```
+
+Open [127.0.0.1:3100](http://127.0.0.1:3100/). The launcher uses only Node.js built-ins, serves the packaged files on this computer and stops with Ctrl+C. Opening `index.html` directly won't load the app.
 
 ### Develop from source
 
@@ -67,7 +73,9 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000). No API keys, database or environment file are required.
+Open [127.0.0.1:3000](http://127.0.0.1:3000/). Both local Next.js scripts bind to the loopback interface. No API keys, database or environment file are required.
+
+**Upgrading?** Your browser keeps separate libraries for `localhost` and `127.0.0.1`, and for each port. Use the same address as before or export JSON from the old address first.
 
 | Command | What it does |
 | --- | --- |
@@ -77,6 +85,7 @@ Open [localhost:3000](http://localhost:3000). No API keys, database or environme
 | `pnpm test` | Run Node tests for board edits, validation and storage |
 | `pnpm test:e2e` | Start a local server on port 3100 and run Playwright |
 | `pnpm build` | Build the production app |
+| `pnpm build:static` | Build the static site and prepare a release folder with the local launcher |
 | `pnpm start` | Serve the production build |
 
 Before your first browser test, run `pnpm exec playwright install chromium`. To test an existing server, set `TEST_URL` to its origin. Set `BROWSER_CHANNEL=chrome` to use an installed Chrome instead of Playwright's Chromium.
@@ -102,7 +111,13 @@ The Next.js App Router renders a static page with a React and TypeScript editor.
 
 To add a map, register its ID and queue in `lib/maps.ts`. For vector artwork, add a licensed SVG under `public/maps` and set placement and callouts in [vector-maps.tsx](components/vector-maps.tsx). For a schematic, define the lanes and rooms in [schematics.tsx](components/schematics.tsx). The chooser and import validator share this registry.
 
-For static hosting, set `STRATBOARD_STATIC=1` when running `pnpm build` and serve the resulting `out/` directory. The regular production build uses `pnpm start`.
+## Hosting and security
+
+For static hosting, run `pnpm build:static` and publish only the contents of `out/` at the root of an HTTPS site. For a downloaded release, publish the contents of `site/`. To package a release, zip the contents of the fresh folder printed by the build script.
+
+Next.js and the ZIP launcher apply the same [HTTP headers](security-headers.json). These block embedding in frames, disable MIME sniffing and restrict access to the camera, microphone and location. The content security policy leaves script loading unchanged so the static Next.js page can hydrate.
+
+The static site includes a `_headers` file. If your host ignores it, configure the equivalent response headers on the server or CDN. Check the home page and a map with `curl -I` after deployment. The regular Next.js build uses `pnpm start`.
 
 ## Deploy on Vercel
 
