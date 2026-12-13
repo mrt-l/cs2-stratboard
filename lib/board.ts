@@ -1,8 +1,10 @@
+import type { MapId } from "./maps.ts";
+export { maps } from "./maps.ts";
+
 export const WIDTH = 1000;
 export const HEIGHT = 800;
 export const MAX_ITEMS = 200;
 export const MAX_POINTS = 600;
-export const maps = { foundry: { name: "Foundry", description: "An original industrial training map with two sites, a central yard and connecting lanes." } };
 
 export type Side = "T" | "CT";
 export type Point = { x: number; y: number };
@@ -15,7 +17,7 @@ export type Tool = "select" | "pan" | "erase" | Side | Utility | Line["kind"];
 export type Tactic = {
   id: string;
   name: string;
-  map: keyof typeof maps;
+  map: MapId;
   side: Side;
   description: string;
   items: Item[];

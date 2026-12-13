@@ -1,10 +1,25 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { examples } from "../lib/examples.ts";
+import { maps, boardsIn } from "../lib/maps.ts";
 import { importTactic, exportTactic, loadLibrary, writeLibrary, STORAGE_KEY, MAX_BYTES } from "../lib/storage.ts";
 
 test("every bundled example round-trips with its board geometry and details intact", () => {
   for (const tactic of examples) assert.deepEqual(importTactic(exportTactic(tactic)), tactic);
+});
+
+test("the 13 matchmaking maps, both Nuke floors and Foundry keep their IDs in version 1", () => {
+  const premier = ["ancient", "anubis", "cache", "dust2", "inferno", "mirage", "nuke", "nuke-lower"];
+  const extra = ["cobblestone", "italy", "office", "overpass", "train", "vertigo"];
+  assert.deepEqual(boardsIn("Premier"), premier);
+  assert.deepEqual(boardsIn("Competitive"), extra);
+  for (const map of [...premier, ...extra, "foundry"]) {
+    const tactic = { ...examples[0], map };
+    const file = exportTactic(tactic);
+    assert.equal(JSON.parse(file).version, 1);
+    assert.equal(importTactic(file).map, map);
+    assert.ok(maps[map].name);
+  }
 });
 
 test("reject malformed files, oversized files and unsupported schemas", () => {

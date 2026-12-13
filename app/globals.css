@@ -43,11 +43,11 @@ header {
   background: #17191e; padding: 0 22px; height: 68px; flex: none; display: flex; gap: 10px; align-items: center;
   border-bottom: 1px solid var(--separator); z-index: 4;
 }
-.brand, .undo-group, .badges, .section-title, .side, .example, .map-choice, .key-pair { display: flex; align-items: center; }
+.brand, .undo-group, .badges, .section-title, .side, .example, .key-pair { display: flex; align-items: center; }
 .brand { gap: 11px; font-size: 1.1875rem; font-weight: 740; letter-spacing: -.045em; white-space: nowrap; }
 .brand svg { color: var(--accent); }
 .brand-line { margin: 0 8px 0 14px; height: 26px; }
-.map-btn { padding: 0 9px; gap: 10px; color: #e6e9ef; font-weight: 580; }
+.map-btn { padding: 0 10px; gap: 10px; color: #e6e9ef; background: #21252b; border: 1px solid #393e46; font-weight: 580; }
 .map-btn svg { color: var(--label-2); }
 .undo-group { gap: 2px; }
 .dirty { color: #ffb078; display: inline-flex; align-items: center; gap: 7px; margin-right: 8px; font-size: .8125rem; }
@@ -168,8 +168,33 @@ input, textarea, select {
 textarea { resize: vertical; }
 input[hidden] { display: none; }
 ::placeholder { color: var(--placeholder); }
-.map-choice { padding: 12px; gap: 9px; margin: 15px 0; background: #32271f; border: 1px solid #965c37; border-radius: 9px; }
-.map-choice svg { color: var(--accent-text); }
+.map-dialog { width: min(748px, 95vw); max-height: 94dvh; }
+.map-dialog .dialog-inner { padding: 18px 22px; }
+.map-dialog .dialog-inner > div:first-child { position: sticky; top: -1px; z-index: 1; background: #1d2026; }
+.map-dialog p { margin-top: 4px; }
+.map-group h3 { margin: 17px 0 8px; color: #c0c6d0; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 650; }
+.map-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.map-choice { flex-direction: column; position: relative; gap: 6px; padding: 8px; color: var(--label); border: 1px solid #383d46; background: #15181c; border-radius: 10px; }
+.map-choice:hover:not(:disabled) { border-color: #727d8c; }
+.map-choice[aria-pressed=true] { border-color: var(--accent); background: #33261f; }
+.map-thumb { width: 100%; height: clamp(48px, 9dvh, 85px); filter: brightness(1.46); }
+.map-choice:has(small) .map-thumb { height: clamp(35px, 9dvh - 19px, 66px); }
+.map-choice small { font-size: .6875rem; color: #c2c9d3; }
+.map-choice .chosen { position: absolute; right: 7px; top: 7px; color: var(--accent-text); stroke-width: 3; }
+.map-group:last-of-type .map-choice { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 10px 14px; }
+.map-group:last-of-type .chosen { top: auto; right: 12px; }
+.map-dialog .map-credit { font-size: .75rem; margin-top: 12px; }
+.map-credit a { color: var(--accent-text); text-decoration: underline; }
+@media (min-width: 700px) {
+  [data-group=Competitive] .map-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  [data-group=Competitive] .map-choice { padding-inline: 3px; font-size: .8125rem; }
+}
+@media (max-width: 620px) {
+  .map-dialog .dialog-inner { padding: 12px; }
+  .map-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .map-choice { flex-flow: row wrap; gap: 4px; padding: 8px 4px; font-size: .8125rem; }
+  .map-choice small { width: 100%; }
+}
 hr { border-color: #40454c; }
 .key-pair { justify-content: space-between; font-size: .8125rem; }
 kbd { font: 550 .75rem/1.4 "Inter Variable", system-ui, sans-serif; background: #2b3037; color: #d9dfe9; padding: 2px 6px; border-radius: 4px; border: 1px solid #434951; }
@@ -227,12 +252,13 @@ kbd { font: 550 .75rem/1.4 "Inter Variable", system-ui, sans-serif; background: 
   header { padding: 0 8px; height: 58px; gap: 3px; }
   .brand span, header .separator { display: none; }
   .brand svg { width: 29px; }
-  .map-btn { gap: 4px; padding: 0 4px; }
+  .map-btn { gap: 4px; padding: 0 4px; font-size: .8125rem; }
+  header .primary, header .outline-btn, .toggle, .undo-group { flex: none; }
   .map-btn svg:first-child { display: none; }
   .undo-group { gap: 0; }
   input, textarea, select { font-size: 1rem; }
 }
-@media (max-width: 370px) {
+@media (max-width: 395px) {
   header { gap: 0; padding: 0 3px; }
   .brand { display: none; }
 }

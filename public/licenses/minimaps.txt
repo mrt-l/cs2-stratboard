@@ -1,0 +1,15 @@
+Minimaps by setpos.gg
+https://setpos.gg
+
+Sources and credit terms
+https://github.com/setposgg/cs2-minimaps#credit
+https://creativecommons.org/licenses/by/4.0/
+
+The dark SVGs in maps/ for Ancient, Anubis, Cache, Cobblestone, Dust II,
+Inferno, Mirage and the upper floor of Nuke are distributed unchanged.
+The board scales the SVGs and overlays its own text, callouts and markers.
+The creator licenses these drawings under CC BY 4.0 and requests the
+credit above. Their artwork is separate from the project's MIT license.
+
+Counter-Strike 2 is a trademark of Valve Corporation.
+This is an independent community project.

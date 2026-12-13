@@ -55,7 +55,7 @@ function validate(t: unknown): asserts t is Tactic {
     || !side(t.side) || typeof t.description !== "string" || t.description.length > 300)
     throw new Error("Invalid tactic details. Check the name, side and description.");
   if (typeof t.map !== "string" || !Object.hasOwn(maps, t.map))
-    throw new Error("This map isn’t supported. Choose a Foundry tactic.");
+    throw new Error("Unknown map. Choose a tactic exported from a supported board.");
   if (!Array.isArray(t.items) || t.items.length > MAX_ITEMS || !t.items.every(item))
     throw new Error("Invalid board elements. Check their types, limits and map positions.");
   if (new Set(t.items.map(i => i.id)).size !== t.items.length)

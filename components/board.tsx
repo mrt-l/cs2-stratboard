@@ -137,7 +137,7 @@ export default function Board({ svg, tactic, selected, tool, choose, select, cha
   const hint = tools.find(t => t.tool === tool)!.title;
   return <main className="workspace" aria-label="Strategy board">
     <div className="drawing">
-      <svg className="board" ref={svg} aria-label={maps[tactic.map].name + " schematic, not to scale"} role="group" tabIndex={0}
+      <svg className="board" ref={svg} aria-label={maps[tactic.map].name + (maps[tactic.map].art === "vector" ? " minimap" : " schematic, not to scale")} role="group" tabIndex={0}
         viewBox={[center.x - w / 2, center.y - h / 2, w, h].join(" ")}
         data-tool={tool} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onLostPointerCapture={cancel} onPointerCancel={cancel}

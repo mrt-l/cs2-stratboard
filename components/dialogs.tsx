@@ -1,9 +1,11 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { Check, Map as MapIcon, X } from "lucide-react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Check, Factory, X } from "lucide-react";
 import { maps, type Player, type Side, type Tactic } from "@/lib/board";
+import { boardsIn, groups, type MapId } from "@/lib/maps";
+import { MapArtwork } from "./map-artwork";
 import { tools } from "./tools";
 
-export function Dialog({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
+export function Dialog({ title, children, close, className }: { title: string; children: ReactNode; close: () => void; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const dialog = ref.current!;
@@ -16,7 +18,7 @@ export function Dialog({ title, children, close }: { title: string; children: Re
       if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
     };
   }, []);
-  return <dialog ref={ref} aria-labelledby="dialog-title" onCancel={close} onClick={e => {
+  return <dialog ref={ref} className={className} aria-labelledby="dialog-title" onCancel={close} onClick={e => {
     if (e.target === e.currentTarget) close();
   }}>
     <div className="dialog-inner">
@@ -56,33 +58,49 @@ export function PlayerDialog({ player, close, apply }: { player: Player; close: 
 export function TacticDialog({ tactic, title, label, close, apply }: {
   tactic: Tactic; title: string; label: string; close: () => void; apply: (item: Tactic) => void;
 }) {
+  const [map, setMap] = useState(tactic.map);
   return <Dialog title={title} close={close}>
     <form onSubmit={e => {
       e.preventDefault();
       const f = new FormData(e.currentTarget);
-      apply({ ...tactic, name: String(f.get("name")).trim(), map: f.get("map") as keyof typeof maps,
+      apply({ ...tactic, name: String(f.get("name")).trim(), map,
         side: f.get("side") as Side, description: String(f.get("description")).trim() });
     }}>
       <label>Tactic name<input name="name" required pattern=".*\S.*" placeholder="Give your tactic a name" maxLength={60} defaultValue={tactic.name} /></label>
       <div className="grid grid-cols-2 gap-3">
-        <label>Map<select name="map" defaultValue={tactic.map}>
-          {Object.entries(maps).map(([id, map]) => <option key={id} value={id}>{map.name}</option>)}
+        <label>Map<select name="map" value={map} onChange={e => setMap(e.target.value as MapId)}>
+          {groups.map(([group, name]) => <optgroup key={group} label={name}>
+            {boardsIn(group).map(id => <option key={id} value={id}>{maps[id].name}</option>)}
+          </optgroup>)}
         </select></label>
         <label>Side<select name="side" defaultValue={tactic.side}>
           <option value="T">T side</option><option value="CT">CT side</option>
         </select></label>
       </div>
+      {map !== tactic.map && tactic.items.length > 0 && <p role="status">Existing markers and paths will keep their positions on the new map.</p>}
       <label>Description<textarea name="description" rows={3} maxLength={300} placeholder="What should the team do?" defaultValue={tactic.description} /></label>
       <Actions label={label} close={close} />
     </form>
   </Dialog>;
 }
 
-export function MapDialog({ close }: { close: () => void }) {
-  return <Dialog title="Training map" close={close}>
-    <div className="map-choice"><MapIcon size={20} /> Foundry <Check size={18} className="ml-auto" /></div>
-    <p>{maps.foundry.description} This schematic is not to scale. It’s the only map available in this version.</p>
-    <button className="primary ml-auto mt-5" onClick={close}>Done</button>
+export function MapDialog({ current, choose, close }: { current: MapId; choose: (map: MapId) => void; close: () => void }) {
+  return <Dialog title="Choose map" className="map-dialog" close={close}>
+    <p>Choose another map to start a blank board. Saved tactics stay in your library.</p>
+    {groups.map(([group, title]) => <div key={group} className="map-group" data-group={group}>
+      <h3>{title}</h3>
+      <div className="map-grid">
+        {boardsIn(group).map(id => <button key={id} className="map-choice" aria-pressed={id === current}
+          aria-label={maps[id].name} onClick={() => choose(id)}>
+          {id === "foundry" ? <Factory size={22} /> :
+            <svg className="map-thumb" viewBox="-20 -20 1040 840" aria-hidden="true"><MapArtwork id={id} preview /></svg>}
+          <span>{maps[id].name}</span>
+          {maps[id].art !== "vector" && <small>Schematic</small>}
+          {id === current && <Check size={18} className="chosen" />}
+        </button>)}
+      </div>
+    </div>)}
+    <p className="map-credit">Schematics are not to scale. Minimaps by <a href="https://setpos.gg" rel="noopener noreferrer" target="_blank">setpos.gg</a>.</p>
   </Dialog>;
 }
 

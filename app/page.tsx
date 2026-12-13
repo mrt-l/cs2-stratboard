@@ -11,6 +11,7 @@ import { importTactic, loadLibrary, MAX_BYTES, writeLibrary } from "@/lib/storag
 import { exportBoard } from "@/lib/download";
 import { ExportDialog, Library, LibraryActions } from "@/components/library";
 import { examples } from "@/lib/examples";
+import type { MapId } from "@/lib/maps";
 import { useEditor } from "@/lib/use-editor";
 
 type Modal = "edit" | "player" | "reset" | "shortcuts" | "map" | "discard" | "new" | "save"
@@ -96,8 +97,16 @@ export default function Stratboard() {
   }
 
   function requestSave() {
-    if (example || !original) setDialog("save");
+    if (!saved.some(t => t.id === tactic.id)) setDialog("save");
     else save(tactic);
+  }
+
+  function chooseMap(map: MapId) {
+    if (tactic.map === map) return close();
+    guard(() => open({
+      id: uid(), name: maps[map].name + " plan", side: tactic.side,
+      map, description: "", items: [],
+    }));
   }
 
   function duplicate(t: Tactic) {
@@ -187,8 +196,8 @@ export default function Stratboard() {
         <span>CS2 Stratboard</span>
       </div>
       <span className="separator brand-line" />
-      <button className="map-btn" title="Training map details" onClick={() => setDialog("map")}>
-        <MapIcon size={17} />{maps[tactic.map].name}<ChevronDown size={15} />
+      <button className="map-btn" title="Choose map" aria-haspopup="dialog" onClick={() => setDialog("map")}>
+        <MapIcon size={17} /><span className="truncate">{maps[tactic.map].name}</span><ChevronDown size={15} />
       </button>
       <div className="grow" />
       {dirty && <span className="dirty" aria-label="Unsaved changes" title="Unsaved changes"><span>Unsaved</span></span>}
@@ -203,7 +212,7 @@ export default function Stratboard() {
         setPanel(!(panel ?? !window.matchMedia("(max-width: 900px)").matches))}><PanelRight size={20} /></button>
     </header>
     <div className="work-area">
-      <Board key={tactic.id} svg={svg} tactic={tactic} selected={selected} tool={tool} choose={choose}
+      <Board key={tactic.id + ":" + tactic.map} svg={svg} tactic={tactic} selected={selected} tool={tool} choose={choose}
         select={select} change={change} remove={remove} edit={() => setDialog("player")}
         reset={() => setDialog("reset")} help={() => setDialog("shortcuts")}
         showPanel={() => { setLibrary(false); setPanel(true); }} />
@@ -229,7 +238,7 @@ export default function Stratboard() {
       </aside>
     </div>
     {notice && <div className="toast float-box" role="status">{notice}</div>}
-    {dialog === "map" && <MapDialog close={close} />}
+    {dialog === "map" && <MapDialog current={tactic.map} choose={chooseMap} close={close} />}
     {dialog === "export" && <ExportDialog close={close} download={download} />}
     {dialog === "error" && <Dialog title="Something went wrong" close={close}>
       <p role="alert">{error}</p><button className="primary mt-5 ml-auto" onClick={close}>Close</button>

@@ -2,6 +2,18 @@ import { exportTactic } from "./storage";
 import type { Tactic } from "./board";
 import { frame, fullView } from "@/components/board";
 
+// SVGs decoded as images can't load linked files. Embed our local minimap so
+// the downloaded PNG contains the same artwork as the live board.
+async function embedMap(scene: SVGSVGElement) {
+  const image = scene.querySelector("image");
+  if (!image) return;
+  const response = await fetch(image.href.baseVal);
+  if (!response.ok) throw new Error("Map unavailable");
+  const source = await response.text();
+  if (!source.trimStart().startsWith("<svg")) throw new Error("Invalid map");
+  image.setAttribute("href", "data:image/svg+xml;charset=utf-8," + encodeURIComponent(source));
+}
+
 function download(file: Blob, name: string) {
   const url = URL.createObjectURL(file);
   const a = document.createElement("a");
@@ -21,6 +33,7 @@ export async function exportBoard(format: "png" | "json", tactic: Tactic, svg: S
   // Reuse the same vector drawing, without the editor's viewport or selection rings.
   const scene = svg.cloneNode(true) as SVGSVGElement;
   scene.querySelectorAll("[data-editor]").forEach(node => node.remove());
+  await embedMap(scene);
   scene.setAttribute("viewBox", fullView);
   scene.setAttribute("width", String(frame.width * 2));
   scene.setAttribute("height", String(frame.height * 2));

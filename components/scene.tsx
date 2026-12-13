@@ -1,9 +1,7 @@
-import { memo } from "react";
 import { Cloud, Flame, Zap } from "lucide-react";
 import { itemName, teamColor, type Line, type Pin, type Player, type Tactic } from "@/lib/board";
-import Foundry from "./foundry";
+import { MapArtwork } from "./map-artwork";
 
-const plans = { foundry: memo(Foundry) };
 export const utilityIcons = { smoke: Cloud, flash: Zap, molotov: Flame };
 export const utilityColors = { smoke: "#d1dae4", flash: "#ffda62", molotov: "#ff7957" };
 
@@ -51,11 +49,10 @@ function PathSymbol({ item, selected }: { item: Line; selected: boolean }) {
 export function Scene({ tactic, selected, select }: {
   tactic: Tactic; selected: string | null; select: (id: string) => void;
 }) {
-  const Plan = plans[tactic.map];
   // Paint paths first so a crossing never blocks access to a player.
   const items = [...tactic.items].sort((a, b) => Number("points" in b) - Number("points" in a));
   return <>
-    <Plan />
+    <MapArtwork id={tactic.map} />
     <g fontFamily="Arial, sans-serif" textAnchor="middle">
       {items.map(item => (
         <g key={item.id} data-item={item.id} role="button" aria-pressed={selected === item.id}
