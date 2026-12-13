@@ -1,7 +1,7 @@
 import { useRef, useState, type PointerEvent, type RefObject } from "react";
-import { Crosshair, Minus, Plus, Scan, Trash2, Pencil, X, Keyboard, RotateCcw } from "lucide-react";
+import { ChevronRight, Crosshair, Minus, Plus, Scan, Trash2, Pencil, X, Keyboard, RotateCcw } from "lucide-react";
 import {
-  bound, inMap, itemName, marker, translate, uid, MAX_POINTS, WIDTH, HEIGHT,
+  bound, inMap, itemName, maps, marker, translate, uid, MAX_POINTS, WIDTH, HEIGHT,
   type Item, type Line, type Point, type Tactic, type Tool,
 } from "@/lib/board";
 import { Scene } from "./scene";
@@ -24,6 +24,7 @@ type Props = {
   edit: () => void;
   reset: () => void;
   help: () => void;
+  showPanel: () => void;
 };
 
 const home = { x: WIDTH / 2, y: HEIGHT / 2 };
@@ -35,7 +36,7 @@ function withItem(tactic: Tactic, item: Item) {
   return { ...tactic, items: exists ? tactic.items.map(i => i.id === item.id ? item : i) : [...tactic.items, item] };
 }
 
-export default function Board({ svg, tactic, selected, tool, choose, select, change, remove, edit, reset, help }: Props) {
+export default function Board({ svg, tactic, selected, tool, choose, select, change, remove, edit, reset, help, showPanel }: Props) {
   const [zoom, setZoom] = useState(1);
   const [center, setCenter] = useState(home);
   const [preview, setPreview] = useState<Item | null>(null);
@@ -56,7 +57,18 @@ export default function Board({ svg, tactic, selected, tool, choose, select, cha
     if (!e.isPrimary || e.button !== 0 || gesture.current) return;
     const at = point(e);
     const id = (e.target as Element).closest("[data-item]")?.getAttribute("data-item");
-    const item = tactic.items.find(i => i.id === id);
+    let item = tactic.items.find(i => i.id === id);
+    // At fit-to-screen zoom a phone can render a player smaller than a fingertip.
+    // Prefer a direct hit, then the nearest marker within a 44px touch target.
+    if (!item && e.pointerType === "touch" && (tool === "select" || tool === "erase")) {
+      const { x, y } = new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM()!.inverse());
+      let radius = 22 / e.currentTarget.getScreenCTM()!.a;
+      for (const candidate of tactic.items) {
+        if ("points" in candidate) continue;
+        const distance = Math.hypot(candidate.x - x, candidate.y - y);
+        if (distance < radius) { radius = distance; item = candidate; }
+      }
+    }
     e.currentTarget.setPointerCapture(e.pointerId);
     if (tool === "pan") {
       gesture.current = { kind: "pan", start: { x: e.clientX, y: e.clientY }, center };
@@ -125,7 +137,7 @@ export default function Board({ svg, tactic, selected, tool, choose, select, cha
   const hint = tools.find(t => t.tool === tool)!.title;
   return <main className="workspace" aria-label="Strategy board">
     <div className="drawing">
-      <svg className="board" ref={svg} aria-label="Foundry schematic" role="group" tabIndex={0}
+      <svg className="board" ref={svg} aria-label={maps[tactic.map].name + " schematic, not to scale"} role="group" tabIndex={0}
         viewBox={[center.x - w / 2, center.y - h / 2, w, h].join(" ")}
         data-tool={tool} onPointerDown={down} onPointerMove={move} onPointerUp={up}
         onLostPointerCapture={cancel} onPointerCancel={cancel}
@@ -137,10 +149,13 @@ export default function Board({ svg, tactic, selected, tool, choose, select, cha
       </svg>
     </div>
     <Tools current={tool} choose={choose} />
+    {!selected && tool === "select" && <button className="mobile-title float-box" onClick={showPanel}>
+      <span className="truncate">{tactic.name}</span><ChevronRight size={16} />
+    </button>}
     <button className="reset float-box" aria-label="Reset board" title="Reset board" disabled={!tactic.items.length} onClick={reset}><RotateCcw size={18} /></button>
     <div className="zoom float-box">
       <button title="Zoom out" aria-label="Zoom out" disabled={zoom <= .75} onClick={() => magnify(-.25)}><Minus size={16} /></button>
-      <button className="percentage" title="Actual size" onClick={() => setZoom(1)}>{zoom * 100}%</button>
+      <button className="percentage" title="Actual size" onClick={() => {setCenter(home); setZoom(1);}}>{zoom * 100}%</button>
       <button title="Zoom in" aria-label="Zoom in" disabled={zoom >= 4} onClick={() => magnify(.25)}><Plus size={16} /></button>
       <span className="separator" />
       <button aria-label="Fit board" title="Fit board" onClick={() => {setCenter(home); setZoom(1);}}><Scan size={17} /></button>

@@ -1,16 +1,20 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Check, Map as MapIcon, X } from "lucide-react";
 import { maps, type Player, type Side, type Tactic } from "@/lib/board";
 import { tools } from "./tools";
 
 export function Dialog({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current!;
+    const trigger = document.activeElement;
     dialog.showModal();
     const input = dialog.querySelector("input");
     if (input) { input.focus(); input.select(); }
-    return () => dialog.close();
+    return () => {
+      dialog.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
+    };
   }, []);
   return <dialog ref={ref} aria-labelledby="dialog-title" onCancel={close} onClick={e => {
     if (e.target === e.currentTarget) close();
@@ -77,7 +81,7 @@ export function TacticDialog({ tactic, title, label, close, apply }: {
 export function MapDialog({ close }: { close: () => void }) {
   return <Dialog title="Training map" close={close}>
     <div className="map-choice"><MapIcon size={20} /> Foundry <Check size={18} className="ml-auto" /></div>
-    <p>{maps.foundry.description} This schematic is not to scale.</p>
+    <p>{maps.foundry.description} This schematic is not to scale. It’s the only map available in this version.</p>
     <button className="primary ml-auto mt-5" onClick={close}>Done</button>
   </Dialog>;
 }
